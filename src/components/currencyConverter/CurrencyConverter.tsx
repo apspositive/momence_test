@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useExchangeRates } from '../../hooks/useExchangeRates';
 import { 
   setCzkAmount, 
   setSelectedCurrency, 
@@ -10,16 +9,19 @@ import {
 } from '../../store/currencySlice';
 import type { RootState, AppDispatch } from '../../store/store';
 import { sortRates } from '../../helpers/sorting';
-import { applyTheme, saveToLocalStorage } from '../../helpers/utils';
 import { DEFAULT_CZK_AMOUNT, DEFAULT_CURRENCY, LOCAL_STORAGE_KEYS } from '../../helpers/constants';
 import { ThemeEnum, SortFieldEnum, SortDirectionEnum } from '../../helpers/enums';
 import { 
-  ExchangeRateTable, 
-  CurrencyConverterForm, 
+  applyTheme, 
+  saveToLocalStorage 
+} from '../../helpers/utils';
+import { useExchangeRates } from '../../hooks/useExchangeRates';
+import {
   ConversionResult, 
   ThemeToggle 
 } from './index';
 import * as S from './CurrencyConverter.styles';
+import ExchangeRateTable from './ExchangeRateTable/ExchangeRateTable';
 
 const CurrencyConverter: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -38,23 +40,21 @@ const CurrencyConverter: React.FC = () => {
   
   // Load initial values from localStorage or use defaults
   useEffect(() => {
-    const savedCzkAmount = localStorage.getItem(LOCAL_STORAGE_KEYS.CZK_AMOUNT) || DEFAULT_CZK_AMOUNT;
-    const savedSelectedCurrency = localStorage.getItem(LOCAL_STORAGE_KEYS.SELECTED_CURRENCY) || DEFAULT_CURRENCY;
-    const savedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME) === ThemeEnum.DARK ? ThemeEnum.DARK : ThemeEnum.LIGHT;
-    console.log('Saved theme from localStorage:', localStorage.getItem(LOCAL_STORAGE_KEYS.THEME));
-    console.log('Resolved theme:', savedTheme);
+    // Small delay to ensure proper initialization
+    const timer = setTimeout(() => {
+      const savedCzkAmount = localStorage.getItem(LOCAL_STORAGE_KEYS.CZK_AMOUNT) || DEFAULT_CZK_AMOUNT;
+      const savedSelectedCurrency = localStorage.getItem(LOCAL_STORAGE_KEYS.SELECTED_CURRENCY) || DEFAULT_CURRENCY;
+      const savedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME) === ThemeEnum.DARK ? ThemeEnum.DARK : ThemeEnum.LIGHT;
+      
+      dispatch(setCzkAmount(savedCzkAmount));
+      dispatch(setSelectedCurrency(savedSelectedCurrency));
+      dispatch(setTheme(savedTheme));
+      
+      // Apply theme to document
+      applyTheme(savedTheme);
+    }, 0);
     
-    dispatch(setCzkAmount(savedCzkAmount));
-    dispatch(setSelectedCurrency(savedSelectedCurrency));
-    dispatch(setTheme(savedTheme));
-    
-    // Apply theme to document
-    applyTheme(savedTheme);
-    
-    // Clean up console logs after debugging
-    return () => {
-      console.log = () => {};
-    };
+    return () => clearTimeout(timer);
   }, [dispatch]);
   
   // Save values to localStorage when they change
@@ -75,27 +75,6 @@ const CurrencyConverter: React.FC = () => {
     }
   };
   
-  // Handle currency selection
-  const handleCurrencySelect = (code: string) => {
-    dispatch(setSelectedCurrency(code));
-  };
-  
-  // Handle amount change
-  const handleAmountChange = (amount: string) => {
-    dispatch(setCzkAmount(amount));
-  };
-  
-  // Handle currency change
-  const handleCurrencyChange = (code: string) => {
-    dispatch(setSelectedCurrency(code));
-  };
-  
-  // Handle copy to clipboard
-  const handleCopyToClipboard = () => {
-    const resultText = `${parseFloat(czkAmount).toFixed(2)} CZK = ${convertedAmount.toFixed(2)} ${selectedCurrency}`;
-    navigator.clipboard.writeText(resultText);
-  };
-  
   // Use data from Redux store if available, otherwise from hook
   const data = exchangeRates || hookData;
   const isLoading = loading || hookLoading;
@@ -104,10 +83,23 @@ const CurrencyConverter: React.FC = () => {
   // Get sorted rates for display
   const sortedRates = data ? sortRates(data.rates, sortField, sortDirection) : [];
   
+  const handleConvert = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+  };
+
+  const formatResult = (amount: number, convertedAmount: number, currency: string) => {
+    return `${amount.toFixed(2)} CZK = ${convertedAmount.toFixed(2)} ${currency}`;
+  };
+
+  const handleCopyResult = () => {
+    const resultText = formatResult(parseFloat(czkAmount), convertedAmount, selectedCurrency);
+    navigator.clipboard.writeText(resultText);
+  };
+
   if (isLoading) {
     return <S.LoadingMessage>Loading exchange rates...</S.LoadingMessage>;
   }
-  
+
   if (errorMessage) {
     return (
       <S.ErrorMessage>
@@ -115,46 +107,71 @@ const CurrencyConverter: React.FC = () => {
       </S.ErrorMessage>
     );
   }
-  
+
   return (
     <S.Container>
-      <S.Header>Currency Converter</S.Header>
-      
-      <CurrencyConverterForm
-        czkAmount={czkAmount}
-        selectedCurrency={selectedCurrency}
-        exchangeRates={data?.rates || []}
-        onAmountChange={handleAmountChange}
-        onCurrencyChange={handleCurrencyChange}
-      />
-      
-      <ConversionResult
-        czkAmount={parseFloat(czkAmount)}
-        convertedAmount={convertedAmount}
-        selectedCurrency={selectedCurrency}
-        onCopyToClipboard={handleCopyToClipboard}
-      />
-      
-      <h2>Current Exchange Rates</h2>
-      <ExchangeRateTable
-        rates={sortedRates}
-        selectedCurrency={selectedCurrency}
-        onCurrencySelect={handleCurrencySelect}
-        sortField={sortField}
-        sortDirection={sortDirection}
-        onSort={handleSort}
-      />
-      
-      {data && (
-        <p style={{ textAlign: 'center', color: '#666' }}>
-          Rates as of: {data.date}
-        </p>
+      <S.AppHeader>
+        <S.Header>Currency Converter</S.Header>
+        <ThemeToggle 
+          theme={theme}
+          onToggle={() => dispatch(toggleTheme())}
+        />
+      </S.AppHeader>
+      <S.ConverterContainer>
+        <S.ConverterHeader>Convert CZK to Foreign Currency</S.ConverterHeader>
+        <S.Form onSubmit={handleConvert}>
+          <S.FormGroup>
+            <S.Label htmlFor="amount">Amount in CZK</S.Label>
+            <S.Input
+              id="amount"
+              type="number"
+              value={czkAmount}
+              onChange={(e) => dispatch(setCzkAmount(e.target.value))}
+              min="0"
+              step="0.01"
+            />
+          </S.FormGroup>
+          <S.FormGroup>
+            <S.Label htmlFor="currency">Select Currency</S.Label>
+            <S.Select
+              id="currency"
+              value={selectedCurrency}
+              onChange={(e) => dispatch(setSelectedCurrency(e.target.value))}
+            >
+              {exchangeRates?.rates.map((rate) => (
+                <option key={rate.code} value={rate.code}>
+                  {rate.currency} ({rate.code})
+                </option>
+              ))}
+            </S.Select>
+          </S.FormGroup>
+        </S.Form>
+        {convertedAmount > 0 && (
+          <ConversionResult 
+            czkAmount={parseFloat(czkAmount)}
+            convertedAmount={convertedAmount}
+            selectedCurrency={selectedCurrency}
+            onCopyToClipboard={handleCopyResult}
+          />
+        )}
+      </S.ConverterContainer>
+      {loading ? (
+        <S.LoadingMessage>Loading exchange rates...</S.LoadingMessage>
+      ) : error ? (
+        <S.ErrorMessage>{error}</S.ErrorMessage>
+      ) : (
+        <ExchangeRateTable
+          rates={sortedRates}
+          selectedCurrency={selectedCurrency}
+          onCurrencySelect={(code) => dispatch(setSelectedCurrency(code))}
+          sortField={sortField}
+          sortDirection={sortDirection}
+          onSort={handleSort}
+        />
       )}
-      
-      <ThemeToggle 
-        theme={theme}
-        onToggle={() => dispatch(toggleTheme())}
-      />
+      <p style={{ textAlign: 'center', color: '#666' }}>
+        Rates as of: {data?.date || 'Loading...'}
+      </p>
     </S.Container>
   );
 };

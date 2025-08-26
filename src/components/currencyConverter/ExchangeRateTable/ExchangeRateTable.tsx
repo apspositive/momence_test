@@ -23,23 +23,25 @@ const ExchangeRateTable: React.FC<ExchangeRateTableProps> = ({
   onSort
 }) => {
   return (
-    <S.RatesTable>
-      <TableHeader 
-        sortField={sortField}
-        sortDirection={sortDirection}
-        onSort={onSort}
-      />
-      <tbody>
-        {rates.map((rate) => (
-          <TableRow
-            key={rate.code}
-            rate={rate}
-            isSelected={selectedCurrency === rate.code}
-            onSelect={onCurrencySelect}
-          />
-        ))}
-      </tbody>
-    </S.RatesTable>
+    <S.TableContainer>
+      <S.RatesTable>
+        <TableHeader 
+          sortField={sortField}
+          sortDirection={sortDirection}
+          onSort={onSort}
+        />
+        <tbody>
+          {rates.map((rate) => (
+            <TableRow
+              key={rate.code}
+              rate={rate}
+              isSelected={selectedCurrency === rate.code}
+              onSelect={onCurrencySelect}
+            />
+          ))}
+        </tbody>
+      </S.RatesTable>
+    </S.TableContainer>
   );
 };
 

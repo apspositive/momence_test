@@ -12,10 +12,21 @@ interface CurrencyState {
   convertedAmount: number;
 }
 
+// Get initial theme from localStorage or default to LIGHT
+export const getStoredTheme = (): ThemeEnum => {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === ThemeEnum.DARK) {
+      return ThemeEnum.DARK;
+    }
+  }
+  return ThemeEnum.LIGHT;
+};
+
 const initialState: CurrencyState = {
   czkAmount: '1000',
   selectedCurrency: 'EUR',
-  theme: ThemeEnum.LIGHT,
+  theme: getStoredTheme(),
   exchangeRates: null,
   loading: false,
   error: null,

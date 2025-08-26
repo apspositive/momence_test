@@ -6,10 +6,20 @@ export const Container = styled.div`
   margin: 0 auto;
   padding: 30px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  max-height: 100svh;
-  overflow-y: auto;
+  height: 100svh;
+  overflow: hidden;
   background-color: var(--background-color);
   color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+`;
+
+export const AppHeader = styled.div`
+width: 800px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: row;
 `;
 
 export const Header = styled.h1`
@@ -18,14 +28,19 @@ export const Header = styled.h1`
   margin-bottom: 30px;
 `;
 
-export const RatesTable = styled.table`
-  width: 100%;
-  border-collapse: collapse;
+export const TableContainer = styled.div`
+  flex: 1;
+  overflow-y: auto;
   margin-bottom: 20px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   border-radius: 4px;
-  overflow: hidden;
+`;
+
+export const RatesTable = styled.table`
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.9rem;
+  background-color: var(--background-color);
 `;
 
 export const TableHeader = styled.thead`
@@ -202,9 +217,6 @@ export const LoadingMessage = styled.div`
 `;
 
 export const ThemeToggle = styled.button`
-  position: fixed;
-  top: 20px;
-  right: 20px;
   padding: 10px 15px;
   border: none;
   border-radius: 4px;
