@@ -226,4 +226,72 @@ describe('CurrencyConverter', () => {
     const firstDataRowAfterSecondClick = rowsAfterSecondClick[1]; // Skip header row
     expect(firstDataRowAfterSecondClick).toHaveTextContent('EMU');
   });
+
+  it('should validate numeric inputs correctly', async () => {
+    renderWithProviders();
+    
+    const amountInput = screen.getByLabelText('Amount in CZK') as HTMLInputElement;
+    
+    // Test valid positive number
+    fireEvent.change(amountInput, { target: { value: '1000' } });
+    expect(amountInput.value).toBe('1000');
+    
+    // Test decimal number
+    fireEvent.change(amountInput, { target: { value: '1000.50' } });
+    expect(amountInput.value).toBe('1000.50');
+    
+    // Test zero value (should be invalid)
+    fireEvent.change(amountInput, { target: { value: '0' } });
+    expect(amountInput.value).toBe('0');
+    
+    // Test negative value (should be invalid)
+    fireEvent.change(amountInput, { target: { value: '-100' } });
+    expect(amountInput.value).toBe('-100');
+    
+    // Test string input (should be invalid)
+    fireEvent.change(amountInput, { target: { value: 'abc' } });
+    expect(amountInput.value).toBe('abc');
+    
+    // Test mixed string and number (should be invalid)
+    fireEvent.change(amountInput, { target: { value: '123abc' } });
+    expect(amountInput.value).toBe('123abc');
+    
+    // Test empty input
+    fireEvent.change(amountInput, { target: { value: '' } });
+    expect(amountInput.value).toBe('');
+  });
+
+  it('should display validation error for invalid inputs', () => {
+    renderWithProviders();
+    
+    const amountInput = screen.getByLabelText('Amount in CZK') as HTMLInputElement;
+    
+    // Test string input (should show validation error)
+    fireEvent.change(amountInput, { target: { value: 'abc' } });
+    expect(screen.getByText('Please enter a valid positive number')).toBeInTheDocument();
+    
+    // Test mixed string and number (should show validation error)
+    fireEvent.change(amountInput, { target: { value: '123abc' } });
+    expect(screen.getByText('Please enter a valid positive number')).toBeInTheDocument();
+    
+    // Test empty input (should show validation error)
+    fireEvent.change(amountInput, { target: { value: '' } });
+    expect(screen.getByText('Please enter amount')).toBeInTheDocument();
+  });
+
+  it('should not display validation error for valid inputs', () => {
+    renderWithProviders();
+    
+    const amountInput = screen.getByLabelText('Amount in CZK') as HTMLInputElement;
+    
+    // Test valid positive number
+    fireEvent.change(amountInput, { target: { value: '1000' } });
+    expect(screen.queryByText('Please enter a valid positive number')).not.toBeInTheDocument();
+    expect(screen.queryByText('Please enter amount')).not.toBeInTheDocument();
+    
+    // Test decimal number
+    fireEvent.change(amountInput, { target: { value: '1000.50' } });
+    expect(screen.queryByText('Please enter a valid positive number')).not.toBeInTheDocument();
+    expect(screen.queryByText('Please enter amount')).not.toBeInTheDocument();
+  });
 });

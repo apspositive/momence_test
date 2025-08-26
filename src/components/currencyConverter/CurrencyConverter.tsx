@@ -72,11 +72,7 @@ const CurrencyConverter: React.FC = () => {
 
   const handleAmountChange = (value: string) => {
     dispatch(setCzkAmount(value));
-    if (value) {
-      validateAmount(value);
-    } else {
-      setAmountError(null);
-    }
+    validateAmount(value);
   };
   
   // Load exchange rates on component mount
