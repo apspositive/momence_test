@@ -1,0 +1,219 @@
+import styled from 'styled-components';
+
+export const Container = styled.div`
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  max-height: 100svh;
+  overflow-y: auto;
+  background-color: var(--background-color);
+  color: var(--text-color);
+`;
+
+export const Header = styled.h1`
+  text-align: center;
+  color: var(--text-color);
+  margin-bottom: 30px;
+`;
+
+export const RatesTable = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  font-size: 0.9rem;
+`;
+
+export const TableHeader = styled.thead`
+  background-color: var(--header-background);
+  position: sticky;
+  top: 0;
+`;
+
+export const TableRow = styled.tr<{ selected?: boolean }>`
+  &:nth-child(even) {
+    background-color: var(--row-even);
+  }
+  
+  &:hover {
+    background-color: var(--row-hover);
+    cursor: pointer;
+  }
+  
+  ${props => props.selected && `
+    background-color: var(--result-background) !important;
+    color: white;
+    
+    &:hover {
+      color: var(--result-background);
+    }
+  `}
+`;
+
+export const TableHeaderCell = styled.th`
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.85rem;
+`;
+
+export const SortableTableHeaderCell = styled.th<{$sorted?: boolean; $direction?: 'asc' | 'desc' }>`
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.85rem;
+  
+  &:hover {
+    background-color: var(--row-hover);
+  }
+  
+  ${props => props.$sorted && `
+    background-color: var(--row-hover);
+  `}
+`;
+
+export const TableCell = styled.td`
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-color);
+`;
+
+export const ConverterContainer = styled.div`
+  background-color: var(--converter-background);
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+`;
+
+export const ConverterHeader = styled.h2`
+  margin-top: 0;
+  color: var(--text-color);
+  margin-bottom: 20px;
+`;
+
+export const Form = styled.form`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: end;
+`;
+
+export const FormGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+`;
+
+export const Label = styled.label`
+  margin-bottom: 5px;
+  font-weight: 500;
+  color: var(--text-color);
+`;
+
+export const Input = styled.input`
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 16px;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  height: 40px;
+  
+  &:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  }
+`;
+
+export const Select = styled.select`
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 16px;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  height: 40px;
+  
+  &:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  }
+`;
+
+export const ResultContainer = styled.div`
+  margin-top: 20px;
+  padding: 15px;
+  background-color: var(--result-background);
+  border-radius: 4px;
+  border-left: 4px solid var(--result-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+export const ResultText = styled.p`
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--result-text);
+`;
+
+export const CopyButton = styled.button`
+  padding: 8px 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  
+  &:hover {
+    background-color: #0056b3;
+  }
+`;
+
+export const ErrorMessage = styled.div`
+  color: var(--error-text);
+  background-color: var(--error-background);
+  border: 1px solid var(--error-border);
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+`;
+
+export const LoadingMessage = styled.div`
+  text-align: center;
+  padding: 20px;
+  color: var(--text-color);
+`;
+
+export const ThemeToggle = styled.button`
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  
+  &:hover {
+    background-color: #0056b3;
+  }
+`;

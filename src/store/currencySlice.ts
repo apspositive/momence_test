@@ -1,0 +1,103 @@
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
+import { fetchExchangeRates, convertCzkToCurrency, type CurrencyRate, type ExchangeRatesData } from '../services/currencyService';
+import { ThemeEnum } from '../helpers/enums';
+
+interface CurrencyState {
+  czkAmount: string;
+  selectedCurrency: string;
+  theme: ThemeEnum;
+  exchangeRates: ExchangeRatesData | null;
+  loading: boolean;
+  error: string | null;
+  convertedAmount: number;
+}
+
+const initialState: CurrencyState = {
+  czkAmount: '1000',
+  selectedCurrency: 'EUR',
+  theme: ThemeEnum.LIGHT,
+  exchangeRates: null,
+  loading: false,
+  error: null,
+  convertedAmount: 0,
+};
+
+export const loadExchangeRates = createAsyncThunk(
+  'currency/loadExchangeRates',
+  async () => {
+    const data = await fetchExchangeRates();
+    return data;
+  }
+);
+
+const currencySlice = createSlice({
+  name: 'currency',
+  initialState,
+  reducers: {
+    setCzkAmount: (state, action: PayloadAction<string>) => {
+      state.czkAmount = action.payload;
+      // Recalculate converted amount when CZK amount changes
+      if (state.exchangeRates?.rates) {
+        const amount = parseFloat(action.payload);
+        if (!isNaN(amount) && amount >= 0) {
+          const rate = state.exchangeRates.rates.find((r: CurrencyRate) => r.code === state.selectedCurrency);
+          if (rate) {
+            state.convertedAmount = convertCzkToCurrency(amount, rate);
+          }
+        } else {
+          state.convertedAmount = 0;
+        }
+      }
+    },
+    setSelectedCurrency: (state, action: PayloadAction<string>) => {
+      state.selectedCurrency = action.payload;
+      // Recalculate converted amount when selected currency changes
+      if (state.exchangeRates?.rates && state.czkAmount) {
+        const amount = parseFloat(state.czkAmount);
+        if (!isNaN(amount) && amount >= 0) {
+          const rate = state.exchangeRates.rates.find((r: CurrencyRate) => r.code === action.payload);
+          if (rate) {
+            state.convertedAmount = convertCzkToCurrency(amount, rate);
+          }
+        } else {
+          state.convertedAmount = 0;
+        }
+      }
+    },
+    setTheme: (state, action: PayloadAction<ThemeEnum>) => {
+      state.theme = action.payload;
+    },
+    toggleTheme: (state) => {
+      state.theme = state.theme === ThemeEnum.LIGHT ? ThemeEnum.DARK : ThemeEnum.LIGHT;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadExchangeRates.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loadExchangeRates.fulfilled, (state, action) => {
+        state.loading = false;
+        state.exchangeRates = action.payload;
+        // Recalculate converted amount when exchange rates are loaded
+        if (state.czkAmount && state.selectedCurrency) {
+          const amount = parseFloat(state.czkAmount);
+          if (!isNaN(amount) && amount >= 0) {
+            const rate = action.payload.rates.find((r: CurrencyRate) => r.code === state.selectedCurrency);
+            if (rate) {
+              state.convertedAmount = convertCzkToCurrency(amount, rate);
+            }
+          }
+        }
+      })
+      .addCase(loadExchangeRates.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to load exchange rates';
+      });
+  },
+});
+
+export const { setCzkAmount, setSelectedCurrency, setTheme, toggleTheme } = currencySlice.actions;
+
+export default currencySlice.reducer;
