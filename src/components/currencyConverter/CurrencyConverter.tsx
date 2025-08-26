@@ -44,6 +44,41 @@ const CurrencyConverter: React.FC = () => {
   const [sortField, setSortField] = useState<SortFieldEnum>(SortFieldEnum.COUNTRY);
   const [sortDirection, setSortDirection] = useState<SortDirectionEnum>(SortDirectionEnum.ASC);
   
+  // Amount validation state
+  const [amountError, setAmountError] = useState<string | null>(null);
+
+  const validateAmount = (amount: string): boolean => {
+    // Check if the input is empty
+    if (!amount) {
+      setAmountError('Please enter amount');
+      return false;
+    }
+    
+    // Check if the entire string is a valid number
+    if (!/^[0-9]*\.?[0-9]+$/.test(amount)) {
+      setAmountError('Please enter a valid positive number');
+      return false;
+    }
+    const num = parseFloat(amount);
+    
+    if (isNaN(num) || num === 0 || num.toString() !== amount) {
+      setAmountError('Please enter a valid amount');
+      return false;
+    }
+    
+    setAmountError(null);
+    return true;
+  };
+
+  const handleAmountChange = (value: string) => {
+    dispatch(setCzkAmount(value));
+    if (value) {
+      validateAmount(value);
+    } else {
+      setAmountError(null);
+    }
+  };
+  
   // Load exchange rates on component mount
   useEffect(() => {
     dispatch(loadExchangeRates());
@@ -96,6 +131,13 @@ const CurrencyConverter: React.FC = () => {
   
   const handleConvert = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (validateAmount(czkAmount) && parseFloat(czkAmount) > 0 && selectedCurrency && data) {
+      const rateObj = data.rates.find(r => r.code === selectedCurrency);
+      if (rateObj?.rate && rateObj.amount) {
+        // The Redux store automatically recalculates the converted amount when czkAmount changes
+        // So we don't need to manually update it here
+      }
+    }
   };
 
   const formatResult = (amount: number, convertedAmount: number, currency: string) => {
@@ -135,12 +177,15 @@ const CurrencyConverter: React.FC = () => {
             <S.Label htmlFor="amount">Amount in CZK</S.Label>
             <S.Input
               id="amount"
-              type="number"
+              type="text"
+              placeholder="Enter amount"
               value={czkAmount}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => dispatch(setCzkAmount(e.target.value))}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => handleAmountChange(e.target.value)}
               min="0"
               step="0.01"
+              $invalid={!!amountError}
             />
+            {amountError && <S.ValidationError>{amountError}</S.ValidationError>}
           </S.FormGroup>
           <S.FormGroup>
             <S.Label htmlFor="currency">Select Currency</S.Label>
@@ -157,14 +202,17 @@ const CurrencyConverter: React.FC = () => {
             </S.Select>
           </S.FormGroup>
         </S.Form>
-        {convertedAmount > 0 && (
+        {amountError ? (
+          // Don't show conversion result when there's a validation error
+          null
+        ) : convertedAmount > 0 ? (
           <ConversionResult 
             czkAmount={parseFloat(czkAmount)}
             convertedAmount={convertedAmount}
             selectedCurrency={selectedCurrency}
             onCopyToClipboard={handleCopyResult}
           />
-        )}
+        ) : null}
       </S.ConverterContainer>
       {loading ? (
         <S.LoadingMessage>Loading exchange rates...</S.LoadingMessage>

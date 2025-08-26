@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { fetchExchangeRates, convertCzkToCurrency, type CurrencyRate, type ExchangeRatesData } from '../services/currencyService';
 import { ThemeEnum } from '../helpers/enums';
+import { DEFAULT_CZK_AMOUNT, LOCAL_STORAGE_KEYS } from '../helpers/constants';
 
 export interface CurrencyState {
   czkAmount: string;
@@ -16,7 +17,7 @@ export interface CurrencyState {
 // Get initial theme from localStorage or default to LIGHT
 export const getStoredTheme = (): ThemeEnum => {
   if (typeof window !== 'undefined' && window.localStorage) {
-    const savedTheme = localStorage.getItem('theme');
+    const savedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME);
     if (savedTheme === ThemeEnum.DARK) {
       return ThemeEnum.DARK;
     }
@@ -24,8 +25,19 @@ export const getStoredTheme = (): ThemeEnum => {
   return ThemeEnum.LIGHT;
 };
 
+// Get initial theme from localStorage or default to LIGHT
+export const getStoredAmount = (): string => {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    const savedAmount = localStorage.getItem(LOCAL_STORAGE_KEYS.CZK_AMOUNT);
+    if (savedAmount) {
+      return savedAmount;
+    }
+  }
+  return DEFAULT_CZK_AMOUNT;
+};
+
 const initialState: CurrencyState = {
-  czkAmount: '1000',
+  czkAmount: getStoredAmount(),
   selectedCurrency: 'EUR',
   theme: getStoredTheme(),
   exchangeRates: null,

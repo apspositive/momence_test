@@ -121,7 +121,7 @@ export const Form = styled.form`
   display: flex;
   flex-wrap: wrap;
   gap: 15px;
-  align-items: end;
+  align-items: baseline;
 `;
 
 export const FormGroup = styled.div`
@@ -129,6 +129,8 @@ export const FormGroup = styled.div`
   flex-direction: column;
   flex: 1;
   min-width: 200px;
+  justify-content: baseline;
+  margin: 0 auto;
 `;
 
 export const Label = styled.label`
@@ -142,9 +144,9 @@ export const Date = styled.p`
   color: var(--text-color);
 `;
 
-export const Input = styled.input`
+export const Input = styled.input<{ $invalid?: boolean }>`
   padding: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid ${props => props.$invalid ? '#dc3545' : 'var(--border-color)'};
   border-radius: 4px;
   font-size: 16px;
   background-color: var(--background-color);
@@ -153,8 +155,8 @@ export const Input = styled.input`
   
   &:focus {
     outline: none;
-    border-color: #28a745;
-    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.25);
+    border-color: ${props => props.$invalid ? '#dc3545' : '#28a745'};
+    box-shadow: 0 0 0 2px ${props => props.$invalid ? 'rgba(220, 53, 69, 0.25)' : 'rgba(40, 167, 69, 0.25)'};
   }
 `;
 
@@ -219,6 +221,13 @@ export const LoadingMessage = styled.div`
   text-align: center;
   padding: 20px;
   color: var(--text-color);
+`;
+
+export const ValidationError = styled.div`
+  color: #dc3545;
+  font-size: 14px;
+  margin-top: 5px;
+  text-align: left;
 `;
 
 export const Warning = styled.div`
