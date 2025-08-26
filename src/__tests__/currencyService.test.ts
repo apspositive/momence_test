@@ -14,7 +14,7 @@ describe('currencyService', () => {
       
       const result = convertCzkToCurrency(1000, rate);
       // 1000 CZK to EUR where 1 EUR = 24.545 CZK
-      // Calculation: 1000 / 24.545 / 1 = 40.74 EUR
+      // Calculation: (1000 / 24.545) * 1 = 40.74 EUR
       expect(result).toBeCloseTo(40.74, 2);
     });
     
@@ -30,8 +30,8 @@ describe('currencyService', () => {
       
       const result = convertCzkToCurrency(1000, rate);
       // 1000 CZK to HUF where 100 HUF = 6.176 CZK
-      // Calculation: 1000 / 6.176 / 100 = 1.6191709844559585 HUF
-      expect(result).toBeCloseTo(1.6191709844559585, 12);
+      // Calculation: (1000 / 6.176) * 100 = 16191.71 HUF
+      expect(result).toBeCloseTo(16191.71, 2);
     });
     
     it('should handle zero amount correctly', () => {
@@ -58,7 +58,7 @@ describe('currencyService', () => {
       
       const result = convertCzkToCurrency(1000, rate);
       // 1000 CZK to TST where 1 TST = 0.001 CZK
-      // Calculation: 1000 / 0.001 / 1 = 1000000 TST
+      // Calculation: (1000 / 0.001) * 1 = 1000000 TST
       expect(result).toBeCloseTo(1000000, 2);
     });
   });

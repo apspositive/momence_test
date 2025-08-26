@@ -10,7 +10,6 @@ import {
   setTheme
 } from '../../store/currencySlice';
 // import type { CurrencyState } from '../../store/currencySlice';
-import type { CurrencyRate } from '../../services/currencyService';
 import { sortRates } from '../../helpers/sorting';
 import { DEFAULT_CZK_AMOUNT, DEFAULT_CURRENCY, LOCAL_STORAGE_KEYS } from '../../helpers/constants';
 import { ThemeEnum, SortFieldEnum, SortDirectionEnum } from '../../helpers/enums';
@@ -23,6 +22,7 @@ import {
   ConversionResult, 
   ThemeToggle 
 } from './index';
+import SearchableDropdown from './SearchableDropdown';
 import * as S from './CurrencyConverter.styles';
 import ExchangeRateTable from './ExchangeRateTable/ExchangeRateTable';
 
@@ -185,17 +185,14 @@ const CurrencyConverter: React.FC = () => {
           </S.FormGroup>
           <S.FormGroup>
             <S.Label htmlFor="currency">Select Currency</S.Label>
-            <S.Select
-              id="currency"
-              value={selectedCurrency}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) => dispatch(setSelectedCurrency(e.target.value))}
-            >
-              {data?.rates.map((rate: CurrencyRate) => (
-                <option key={rate.code} value={rate.code}>
-                  {rate.currency} ({rate.code})
-                </option>
-              ))}
-            </S.Select>
+            {data?.rates && (
+              <SearchableDropdown
+                rates={data.rates}
+                selectedCurrency={selectedCurrency}
+                onCurrencyChange={(code) => dispatch(setSelectedCurrency(code))}
+                placeholder="Search and select currency..."
+              />
+            )}
           </S.FormGroup>
         </S.Form>
         {amountError ? (

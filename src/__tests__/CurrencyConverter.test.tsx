@@ -124,8 +124,8 @@ describe('CurrencyConverter', () => {
     // Check if the input fields are rendered
     expect(screen.getByLabelText('Amount in CZK')).toBeInTheDocument();
     
-    // Check if the select is rendered
-    expect(screen.getByLabelText('Select Currency')).toBeInTheDocument();
+    // Check if the searchable dropdown is rendered
+    expect(screen.getByPlaceholderText('euro (EUR)')).toBeInTheDocument();
     
     // Check if the exchange rates table is displayed
     expect(screen.getByText('EMU')).toBeInTheDocument();
@@ -143,19 +143,11 @@ describe('CurrencyConverter', () => {
     expect(amountInput).toBeInTheDocument();
   });
 
-  it('should update selected currency when select changes', () => {
+  it('should render the currency dropdown', () => {
     renderWithProviders();
     
-    const currencySelect = screen.getByLabelText('Select Currency') as HTMLSelectElement;
-    
-    // Check that the select has options
-    expect(currencySelect.options.length).toBeGreaterThan(0);
-    
-    fireEvent.change(currencySelect, { target: { value: 'USD' } });
-    
-    // In tests, the select might not immediately update due to how React handles state
-    // Let's just check that the event was fired correctly
-    expect(currencySelect).toBeInTheDocument();
+    // Check if the searchable dropdown is rendered
+    expect(screen.getByPlaceholderText('euro (EUR)')).toBeInTheDocument();
   });
 
   it('should toggle theme when theme button is clicked', async () => {
