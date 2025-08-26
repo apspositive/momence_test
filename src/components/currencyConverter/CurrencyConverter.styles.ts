@@ -221,6 +221,17 @@ export const LoadingMessage = styled.div`
   color: var(--text-color);
 `;
 
+export const Warning = styled.div`
+  background-color: #fff3cd;
+  border: 1px solid #ffeaa7;
+  color: #856404;
+  padding: 12px;
+  border-radius: 4px;
+  margin: 15px 0;
+  text-align: center;
+  font-weight: 500;
+`;
+
 export const ThemeToggle = styled.button`
   padding: 10px 15px;
   border: none;

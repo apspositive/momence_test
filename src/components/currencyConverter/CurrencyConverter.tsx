@@ -29,13 +29,14 @@ import ExchangeRateTable from './ExchangeRateTable/ExchangeRateTable';
 const CurrencyConverter: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const currencyState = useSelector((state: RootState) => state.currency || {});
-  const czkAmount = currencyState.czkAmount || '';
-  const selectedCurrency = currencyState.selectedCurrency || '';
-  const theme = currencyState.theme || ThemeEnum.LIGHT;
-  const convertedAmount = currencyState.convertedAmount || 0;
-  const exchangeRates = currencyState.exchangeRates || null;
-  const loading = currencyState.loading || false;
-  const error = currencyState.error || null;
+  const czkAmount = currencyState?.czkAmount || '';
+  const selectedCurrency = currencyState?.selectedCurrency || '';
+  const theme = currencyState?.theme || ThemeEnum.LIGHT;
+  const convertedAmount = currencyState?.convertedAmount || 0;
+  const exchangeRates = currencyState?.exchangeRates || null;
+  const loading = currencyState?.loading || false;
+  const error = currencyState?.error || null;
+  const isUsingMockData = currencyState?.isUsingMockData || false;
   
   const { data: hookData, isLoading: hookLoading, error: hookError } = useExchangeRates();
   
@@ -148,7 +149,7 @@ const CurrencyConverter: React.FC = () => {
               value={selectedCurrency}
               onChange={(e: ChangeEvent<HTMLSelectElement>) => dispatch(setSelectedCurrency(e.target.value))}
             >
-              {exchangeRates?.rates.map((rate: CurrencyRate) => (
+              {data?.rates.map((rate: CurrencyRate) => (
                 <option key={rate.code} value={rate.code}>
                   {rate.currency} ({rate.code})
                 </option>
@@ -178,6 +179,11 @@ const CurrencyConverter: React.FC = () => {
           sortDirection={sortDirection}
           onSort={handleSort}
         />
+      )}
+      {isUsingMockData && (
+        <S.Warning>
+          ⚠️ Using mock data due to network issues or timeout. Rates may not be current.
+        </S.Warning>
       )}
       <S.Date>
         Rates as of: {data?.date || 'Loading...'}

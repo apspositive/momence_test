@@ -1,4 +1,5 @@
 const CNB_API_URL = 'https://www.cnb.cz/en/financial-markets/foreign-exchange-market/central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing/daily.txt';
+import { MOCK_EXCHANGE_RATES } from '../helpers/mockData';
 
 export interface CurrencyRate {
   country: string;
@@ -13,9 +14,18 @@ export interface ExchangeRatesData {
   rates: CurrencyRate[];
 }
 
+// Timeout promise that rejects after specified milliseconds
+const timeout = (ms: number): Promise<never> =>
+  new Promise((_, reject) => setTimeout(() => reject(new Error('Request timeout')), ms));
+
 export const fetchExchangeRates = async (): Promise<ExchangeRatesData> => {
   try {
-    const response = await fetch(CNB_API_URL);
+    // Race between the actual fetch and a 30-second timeout
+    const response = await Promise.race([
+      fetch(CNB_API_URL),
+      timeout(30000) // 30 seconds timeout
+    ]);
+    
     const text = await response.text();
     
     // Parse the text data
@@ -47,7 +57,8 @@ export const fetchExchangeRates = async (): Promise<ExchangeRatesData> => {
     return { date, rates };
   } catch (error) {
     console.error('Error fetching exchange rates:', error);
-    throw new Error('Failed to fetch exchange rates');
+    // Fallback to mock data when there's an error or timeout
+    return MOCK_EXCHANGE_RATES;
   }
 };
 

@@ -10,6 +10,7 @@ export interface CurrencyState {
   loading: boolean;
   error: string | null;
   convertedAmount: number;
+  isUsingMockData: boolean;
 }
 
 // Get initial theme from localStorage or default to LIGHT
@@ -31,13 +32,16 @@ const initialState: CurrencyState = {
   loading: false,
   error: null,
   convertedAmount: 0,
+  isUsingMockData: false,
 };
 
 export const loadExchangeRates = createAsyncThunk(
   'currency/loadExchangeRates',
   async () => {
     const data = await fetchExchangeRates();
-    return data;
+    // Check if we're using mock data by looking at the date
+    const isUsingMockData = data.date.includes('(Mock Data)');
+    return { data, isUsingMockData };
   }
 );
 
@@ -90,12 +94,13 @@ const currencySlice = createSlice({
       })
       .addCase(loadExchangeRates.fulfilled, (state, action) => {
         state.loading = false;
-        state.exchangeRates = action.payload;
+        state.exchangeRates = action.payload.data;
+        state.isUsingMockData = action.payload.isUsingMockData;
         // Recalculate converted amount when exchange rates are loaded
         if (state.czkAmount && state.selectedCurrency) {
           const amount = parseFloat(state.czkAmount);
           if (!isNaN(amount) && amount >= 0) {
-            const rate = action.payload.rates.find((r: CurrencyRate) => r.code === state.selectedCurrency);
+            const rate = action.payload.data.rates.find((r: CurrencyRate) => r.code === state.selectedCurrency);
             if (rate) {
               state.convertedAmount = convertCzkToCurrency(amount, rate);
             }
@@ -105,6 +110,8 @@ const currencySlice = createSlice({
       .addCase(loadExchangeRates.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || 'Failed to load exchange rates';
+        // Even in case of rejection, we should have fallen back to mock data
+        state.isUsingMockData = true;
       });
   },
 });
