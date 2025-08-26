@@ -64,6 +64,6 @@ export const fetchExchangeRates = async (): Promise<ExchangeRatesData> => {
 
 export const convertCzkToCurrency = (czkAmount: number, rate: CurrencyRate): number => {
   // Convert CZK to target currency
-  // Formula: (CZK amount / rate) * amount
-  return (czkAmount / rate.rate) * rate.amount;
+  // Formula: (CZK amount / rate) / amount
+  return czkAmount / rate.rate / rate.amount;
 };
