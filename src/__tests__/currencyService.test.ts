@@ -31,5 +31,32 @@ describe('currencyService', () => {
       // 1000 CZK should equal approximately 16191.71 HUF
       expect(result).toBeCloseTo(16191.71, 2);
     });
+    
+    it('should handle zero amount correctly', () => {
+      const rate = {
+        country: 'EMU',
+        currency: 'euro',
+        amount: 1,
+        code: 'EUR',
+        rate: 24.545
+      };
+      
+      const result = convertCzkToCurrency(0, rate);
+      expect(result).toBe(0);
+    });
+    
+    it('should handle edge case with very small rate', () => {
+      const rate = {
+        country: 'Test Country',
+        currency: 'test currency',
+        amount: 1,
+        code: 'TST',
+        rate: 0.001
+      };
+      
+      const result = convertCzkToCurrency(1000, rate);
+      // 1000 CZK should equal 1000000 TST
+      expect(result).toBeCloseTo(1000000, 2);
+    });
   });
 });

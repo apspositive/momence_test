@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import type { ChangeEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from '../../store/store';
 import { 
   setCzkAmount, 
   setSelectedCurrency, 
@@ -7,7 +9,8 @@ import {
   loadExchangeRates, 
   setTheme
 } from '../../store/currencySlice';
-import type { RootState, AppDispatch } from '../../store/store';
+// import type { CurrencyState } from '../../store/currencySlice';
+import type { CurrencyRate } from '../../services/currencyService';
 import { sortRates } from '../../helpers/sorting';
 import { DEFAULT_CZK_AMOUNT, DEFAULT_CURRENCY, LOCAL_STORAGE_KEYS } from '../../helpers/constants';
 import { ThemeEnum, SortFieldEnum, SortDirectionEnum } from '../../helpers/enums';
@@ -25,7 +28,14 @@ import ExchangeRateTable from './ExchangeRateTable/ExchangeRateTable';
 
 const CurrencyConverter: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { czkAmount, selectedCurrency, theme, convertedAmount, exchangeRates, loading, error } = useSelector((state: RootState) => state.currency);
+  const currencyState = useSelector((state: RootState) => state.currency || {});
+  const czkAmount = currencyState.czkAmount || '';
+  const selectedCurrency = currencyState.selectedCurrency || '';
+  const theme = currencyState.theme || ThemeEnum.LIGHT;
+  const convertedAmount = currencyState.convertedAmount || 0;
+  const exchangeRates = currencyState.exchangeRates || null;
+  const loading = currencyState.loading || false;
+  const error = currencyState.error || null;
   
   const { data: hookData, isLoading: hookLoading, error: hookError } = useExchangeRates();
   
@@ -126,7 +136,7 @@ const CurrencyConverter: React.FC = () => {
               id="amount"
               type="number"
               value={czkAmount}
-              onChange={(e) => dispatch(setCzkAmount(e.target.value))}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => dispatch(setCzkAmount(e.target.value))}
               min="0"
               step="0.01"
             />
@@ -136,9 +146,9 @@ const CurrencyConverter: React.FC = () => {
             <S.Select
               id="currency"
               value={selectedCurrency}
-              onChange={(e) => dispatch(setSelectedCurrency(e.target.value))}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) => dispatch(setSelectedCurrency(e.target.value))}
             >
-              {exchangeRates?.rates.map((rate) => (
+              {exchangeRates?.rates.map((rate: CurrencyRate) => (
                 <option key={rate.code} value={rate.code}>
                   {rate.currency} ({rate.code})
                 </option>
@@ -163,15 +173,15 @@ const CurrencyConverter: React.FC = () => {
         <ExchangeRateTable
           rates={sortedRates}
           selectedCurrency={selectedCurrency}
-          onCurrencySelect={(code) => dispatch(setSelectedCurrency(code))}
+          onCurrencySelect={(code: string) => dispatch(setSelectedCurrency(code))}
           sortField={sortField}
           sortDirection={sortDirection}
           onSort={handleSort}
         />
       )}
-      <p style={{ textAlign: 'center', color: '#666' }}>
+      <S.Date>
         Rates as of: {data?.date || 'Loading...'}
-      </p>
+      </S.Date>
     </S.Container>
   );
 };

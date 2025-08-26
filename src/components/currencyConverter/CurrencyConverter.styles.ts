@@ -137,6 +137,11 @@ export const Label = styled.label`
   color: var(--text-color);
 `;
 
+export const Date = styled.p`
+  text-align: center;
+  color: var(--text-color);
+`;
+
 export const Input = styled.input`
   padding: 10px;
   border: 1px solid var(--border-color);

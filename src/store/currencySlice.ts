@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/tool
 import { fetchExchangeRates, convertCzkToCurrency, type CurrencyRate, type ExchangeRatesData } from '../services/currencyService';
 import { ThemeEnum } from '../helpers/enums';
 
-interface CurrencyState {
+export interface CurrencyState {
   czkAmount: string;
   selectedCurrency: string;
   theme: ThemeEnum;
