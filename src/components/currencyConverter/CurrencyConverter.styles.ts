@@ -4,7 +4,7 @@ export const Container = styled.div`
   max-width: 1000px;
   width: 100%;
   margin: 0 auto;
-  padding: 20px;
+  padding: 30px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   max-height: 100svh;
   overflow-y: auto;
@@ -55,7 +55,7 @@ export const TableRow = styled.tr<{ selected?: boolean }>`
 `;
 
 export const TableHeaderCell = styled.th`
-  padding: 8px 10px;
+  padding: 12px 15px;
   text-align: left;
   font-weight: 600;
   color: var(--text-color);
@@ -64,7 +64,7 @@ export const TableHeaderCell = styled.th`
 `;
 
 export const SortableTableHeaderCell = styled.th<{$sorted?: boolean; $direction?: 'asc' | 'desc' }>`
-  padding: 8px 10px;
+  padding: 12px 15px;
   text-align: left;
   font-weight: 600;
   color: var(--text-color);
@@ -83,14 +83,14 @@ export const SortableTableHeaderCell = styled.th<{$sorted?: boolean; $direction?
 `;
 
 export const TableCell = styled.td`
-  padding: 6px 10px;
+  padding: 12px 15px;
   border-bottom: 1px solid var(--border-color);
   color: var(--text-color);
 `;
 
 export const ConverterContainer = styled.div`
   background-color: var(--converter-background);
-  padding: 25px;
+  padding: 30px;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 30px;
@@ -133,8 +133,8 @@ export const Input = styled.input`
   
   &:focus {
     outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    border-color: #28a745;
+    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.25);
   }
 `;
 
@@ -149,14 +149,14 @@ export const Select = styled.select`
   
   &:focus {
     outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    border-color: #28a745;
+    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.25);
   }
 `;
 
 export const ResultContainer = styled.div`
   margin-top: 20px;
-  padding: 15px;
+  padding: 20px;
   background-color: var(--result-background);
   border-radius: 4px;
   border-left: 4px solid var(--result-border);
@@ -174,7 +174,7 @@ export const ResultText = styled.p`
 
 export const CopyButton = styled.button`
   padding: 8px 12px;
-  background-color: #007bff;
+  background-color: #28a745;
   color: white;
   border: none;
   border-radius: 4px;
@@ -182,7 +182,7 @@ export const CopyButton = styled.button`
   font-size: 14px;
   
   &:hover {
-    background-color: #0056b3;
+    background-color: #218838;
   }
 `;
 
@@ -208,12 +208,12 @@ export const ThemeToggle = styled.button`
   padding: 10px 15px;
   border: none;
   border-radius: 4px;
-  background-color: #007bff;
+  background-color: #28a745;
   color: white;
   cursor: pointer;
   font-size: 14px;
   
   &:hover {
-    background-color: #0056b3;
+    background-color: #218838;
   }
 `;

@@ -5,12 +5,13 @@ import {
   setCzkAmount, 
   setSelectedCurrency, 
   toggleTheme, 
-  loadExchangeRates 
+  loadExchangeRates, 
+  setTheme
 } from '../../store/currencySlice';
 import type { RootState, AppDispatch } from '../../store/store';
 import { sortRates } from '../../helpers/sorting';
 import { applyTheme, saveToLocalStorage } from '../../helpers/utils';
-import { DEFAULT_CZK_AMOUNT, DEFAULT_CURRENCY } from '../../helpers/constants';
+import { DEFAULT_CZK_AMOUNT, DEFAULT_CURRENCY, LOCAL_STORAGE_KEYS } from '../../helpers/constants';
 import { ThemeEnum, SortFieldEnum, SortDirectionEnum } from '../../helpers/enums';
 import { 
   ExchangeRateTable, 
@@ -37,14 +38,23 @@ const CurrencyConverter: React.FC = () => {
   
   // Load initial values from localStorage or use defaults
   useEffect(() => {
-    const savedCzkAmount = localStorage.getItem('czkAmount') || DEFAULT_CZK_AMOUNT;
-    const savedSelectedCurrency = localStorage.getItem('selectedCurrency') || DEFAULT_CURRENCY;
-    const savedTheme = localStorage.getItem('theme') === 'dark' ? ThemeEnum.DARK : ThemeEnum.LIGHT;
+    const savedCzkAmount = localStorage.getItem(LOCAL_STORAGE_KEYS.CZK_AMOUNT) || DEFAULT_CZK_AMOUNT;
+    const savedSelectedCurrency = localStorage.getItem(LOCAL_STORAGE_KEYS.SELECTED_CURRENCY) || DEFAULT_CURRENCY;
+    const savedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME) === ThemeEnum.DARK ? ThemeEnum.DARK : ThemeEnum.LIGHT;
+    console.log('Saved theme from localStorage:', localStorage.getItem(LOCAL_STORAGE_KEYS.THEME));
+    console.log('Resolved theme:', savedTheme);
+    
     dispatch(setCzkAmount(savedCzkAmount));
     dispatch(setSelectedCurrency(savedSelectedCurrency));
+    dispatch(setTheme(savedTheme));
     
     // Apply theme to document
     applyTheme(savedTheme);
+    
+    // Clean up console logs after debugging
+    return () => {
+      console.log = () => {};
+    };
   }, [dispatch]);
   
   // Save values to localStorage when they change
