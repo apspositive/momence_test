@@ -10,7 +10,7 @@ export const MOCK_EXCHANGE_RATES: ExchangeRatesData = {
     { country: 'Switzerland', currency: 'franc', amount: 1, code: 'CHF', rate: 23.456 },
     { country: 'Norway', currency: 'krone', amount: 1, code: 'NOK', rate: 2.123 },
     { country: 'Sweden', currency: 'krona', amount: 1, code: 'SEK', rate: 2.234 },
-    { country: 'Russia', currency: 'ruble', amount: 100, code: 'RUB', rate: 0.234 },
+    { country: 'Russia', currency: 'ruble', amount: 10, code: 'RUB', rate: 2.34 },
     { country: 'Poland', currency: 'zloty', amount: 1, code: 'PLN', rate: 5.678 },
     { country: 'Hungary', currency: 'forint', amount: 100, code: 'HUF', rate: 0.067 },
     { country: 'Croatia', currency: 'kuna', amount: 1, code: 'HRK', rate: 3.456 },

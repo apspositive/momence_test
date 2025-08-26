@@ -25,7 +25,6 @@ export const getStoredTheme = (): ThemeEnum => {
   return ThemeEnum.LIGHT;
 };
 
-// Get initial theme from localStorage or default to LIGHT
 export const getStoredAmount = (): string => {
   if (typeof window !== 'undefined' && window.localStorage) {
     const savedAmount = localStorage.getItem(LOCAL_STORAGE_KEYS.CZK_AMOUNT);
@@ -34,11 +33,21 @@ export const getStoredAmount = (): string => {
     }
   }
   return DEFAULT_CZK_AMOUNT;
+}
+
+export const getStoredCurrency = (): string => {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    const savedCurrency = localStorage.getItem(LOCAL_STORAGE_KEYS.SELECTED_CURRENCY);
+    if (savedCurrency) {
+      return savedCurrency;
+    }
+  }
+  return DEFAULT_CZK_AMOUNT;
 };
 
 const initialState: CurrencyState = {
   czkAmount: getStoredAmount(),
-  selectedCurrency: 'EUR',
+  selectedCurrency: getStoredCurrency(),
   theme: getStoredTheme(),
   exchangeRates: null,
   loading: false,
